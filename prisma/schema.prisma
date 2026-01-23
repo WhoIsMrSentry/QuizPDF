@@ -1,0 +1,117 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Teacher {
+  id        String      @id @default(cuid())
+  email     String      @unique
+  password  String?     // Added for authentication
+  name      String?
+  exams     Exam[]
+  classrooms Classroom[]
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+}
+
+model Classroom {
+  id          String    @id @default(cuid())
+  name        String
+  grade       String?
+  accessCode  String?   @unique
+  teacherId   String
+  teacher     Teacher   @relation(fields: [teacherId], references: [id])
+  students    Student[]
+  exams       Exam[]    @relation("ClassroomExams")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model Student {
+  id          String       @id @default(cuid())
+  name        String
+  studentNo   String?
+  classroomId String
+  classroom   Classroom    @relation(fields: [classroomId], references: [id])
+  submissions Submission[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@unique([studentNo, classroomId])
+}
+
+model Exam {
+  id              String           @id @default(cuid())
+  title           String
+  description     String?
+  type            String           @default("PRACTICE") // e.g., "DENEME", "YAPRAK_TEST", "PRACTICE"
+  teacherId       String
+  teacher         Teacher          @relation(fields: [teacherId], references: [id])
+  classrooms      Classroom[]      @relation("ClassroomExams")
+  sections        ExamSection[]
+  settings        Json?            // Stores layout, timing, and other configs
+  opticalFormConfig Json?          // Specific config for optical form
+  isOnline        Boolean          @default(false)
+  startTime       DateTime?
+  endTime         DateTime?
+  durationMinutes Int?
+  submissions     Submission[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+}
+
+model ExamSection {
+  id        String           @id @default(cuid())
+  name      String           // e.g., "Mathematics", "Geometry"
+  order     Int
+  examId    String
+  exam      Exam             @relation(fields: [examId], references: [id])
+  questions QuestionInExam[]
+}
+
+model Question {
+  id            String           @id @default(cuid())
+  content       Json?            // Rich text content
+  imageUrl      String?
+  type          String           @default("MULTIPLE_CHOICE")
+  correctAnswer String?
+  explanation   String?
+  isDraft       Boolean          @default(false) // Added for draft management
+  tags          String[]
+  exams         QuestionInExam[]
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+}
+
+model QuestionInExam {
+  id          String      @id @default(cuid())
+  examSectionId String
+  section     ExamSection @relation(fields: [examSectionId], references: [id])
+  questionId  String
+  question    Question    @relation(fields: [questionId], references: [id])
+  order       Int
+  points      Float       @default(1.0)
+  layout      Json?       // Specific layout settings for this question in this exam (e.g., width)
+
+  @@index([examSectionId, order])
+}
+
+model Submission {
+  id          String   @id @default(cuid())
+  studentId   String
+  student     Student  @relation(fields: [studentId], references: [id])
+  examId      String
+  exam        Exam     @relation(fields: [examId], references: [id])
+  answers     Json     // Stores student answers: { questionId: answer }
+  score       Float?
+  startTime   DateTime @default(now())
+  endTime     DateTime?
+  createdAt   DateTime @default(now())
+}
