@@ -81,3 +81,32 @@
     @apply bg-background text-foreground antialiased;
   }
 }
+
+/* Additional helper utilities for finer scaling and mm-based margins */
+@layer utilities {
+  .scale-60 { transform: scale(0.6); transform-origin: top left; }
+  .scale-65 { transform: scale(0.65); transform-origin: top left; }
+  .scale-70 { transform: scale(0.7); transform-origin: top left; }
+  .scale-75 { transform: scale(0.75); transform-origin: top left; }
+  .scale-85 { transform: scale(0.85); transform-origin: top left; }
+  .scale-95 { transform: scale(0.95); transform-origin: top left; }
+  .scale-100 { transform: scale(1); transform-origin: top left; }
+  .scale-110 { transform: scale(1.1); transform-origin: top left; }
+  .scale-125 { transform: scale(1.25); transform-origin: top left; }
+  .scale-140 { transform: scale(1.4); transform-origin: top left; }
+  .scale-150 { transform: scale(1.5); transform-origin: top left; }
+  .scale-175 { transform: scale(1.75); transform-origin: top left; }
+  .scale-200 { transform: scale(2); transform-origin: top left; }
+
+  /* mm-based margin-bottom helpers (approx px = mm * 3.78) */
+  .mb-mm-2 { margin-bottom: 8px; }
+  .mb-mm-4 { margin-bottom: 15px; }
+  .mb-mm-6 { margin-bottom: 23px; }
+  .mb-mm-8 { margin-bottom: 30px; }
+  .mb-mm-10 { margin-bottom: 38px; }
+  .mb-mm-12 { margin-bottom: 45px; }
+  .mb-mm-15 { margin-bottom: 57px; }
+  .mb-mm-20 { margin-bottom: 76px; }
+  .mb-mm-25 { margin-bottom: 95px; }
+  .mb-mm-30 { margin-bottom: 113px; }
+}

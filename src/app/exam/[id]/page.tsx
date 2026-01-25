@@ -80,9 +80,17 @@ export default function ExamSessionPage() {
                                             <span className="w-10 h-10 bg-primary text-white rounded-xl flex items-center justify-center font-black text-xl shadow-lg shadow-primary/20">
                                                 {currentIdx + 1}
                                             </span>
-                                            <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
-                                                <div className="h-full bg-primary" style={{ width: `${((currentIdx + 1) / questions.length) * 100}%` }}></div>
-                                            </div>
+                                                <div className="h-2 w-full bg-slate-100 rounded-full overflow-hidden">
+                                                <div className={(() => {
+                                                    const pct = Math.round(((currentIdx + 1) / Math.max(1, questions.length)) * 100)
+                                                    const buckets = [8, 17, 25, 33, 42, 50, 58, 67, 75, 83, 92, 100]
+                                                    // map to w-1/12 .. w-full
+                                                    let idx = buckets.findIndex(b => pct <= b)
+                                                    if (idx === -1) idx = buckets.length - 1
+                                                    const classes = ['w-1/12','w-2/12','w-3/12','w-4/12','w-5/12','w-6/12','w-7/12','w-8/12','w-9/12','w-10/12','w-11/12','w-full']
+                                                    return `h-full bg-primary ${classes[idx]}`
+                                                })()} />
+                                                </div>
                                         </div>
 
                                         <div className="prose prose-slate max-w-none">

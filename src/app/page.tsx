@@ -69,12 +69,20 @@ export default function LandingPage() {
           >
             ÜCRETSİZ BAŞLAYIN <ArrowRight className="w-6 h-6" />
           </Link>
-          <a
-            href="#demo"
-            className="w-full md:w-auto bg-white border-2 border-slate-100 px-10 py-5 rounded-2xl font-bold text-xl hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
-          >
-            <Play className="w-5 h-5 fill-indigo-600 text-indigo-600" /> DEMO İZLE
-          </a>
+          <div className="flex gap-4 w-full md:w-auto">
+            <a
+              href="#demo"
+              className="flex-1 md:flex-initial bg-white border-2 border-slate-100 px-6 py-5 rounded-2xl font-bold text-xl hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
+            >
+              <Play className="w-5 h-5 fill-indigo-600 text-indigo-600" /> DEMO İZLE
+            </a>
+            <Link
+              href="/ocr"
+              className="flex-1 md:flex-initial bg-white border-2 border-slate-100 px-6 py-5 rounded-2xl font-bold text-xl hover:bg-slate-50 transition-all flex items-center justify-center gap-2"
+            >
+              <Scan className="w-5 h-5 text-green-600" /> Optik Tara
+            </Link>
+          </div>
         </div>
       </section>
 
