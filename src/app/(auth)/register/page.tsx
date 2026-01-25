@@ -7,6 +7,7 @@ import { Mail, Lock, User, ArrowRight, Loader2, ShieldCheck } from 'lucide-react
 export default function RegisterPage() {
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState<string | null>(null)
+    const [role, setRole] = useState<'TEACHER' | 'STUDENT'>('TEACHER')
 
     const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
         e.preventDefault()
@@ -22,7 +23,7 @@ export default function RegisterPage() {
             const res = await fetch('/api/auth/register', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ name, email, password }),
+                body: JSON.stringify({ name, email, password, role }),
             })
 
             const data = await res.json()
@@ -62,6 +63,32 @@ export default function RegisterPage() {
                         </div>
                     )}
                     <form className="space-y-5" onSubmit={handleSubmit}>
+                        <div className="space-y-4">
+                            <label className="text-sm font-bold text-slate-700">Hesap Türü</label>
+                            <div className="grid grid-cols-2 gap-4">
+                                <button
+                                    type="button"
+                                    onClick={() => setRole('TEACHER')}
+                                    className={`py-3 px-4 rounded-2xl border-2 transition-all font-bold text-sm ${role === 'TEACHER'
+                                            ? 'border-indigo-600 bg-indigo-50 text-indigo-600 shadow-lg shadow-indigo-100'
+                                            : 'border-slate-100 text-slate-400 hover:border-indigo-100'
+                                        }`}
+                                >
+                                    Öğretmen
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => setRole('STUDENT')}
+                                    className={`py-3 px-4 rounded-2xl border-2 transition-all font-bold text-sm ${role === 'STUDENT'
+                                            ? 'border-indigo-600 bg-indigo-50 text-indigo-600 shadow-lg shadow-indigo-100'
+                                            : 'border-slate-100 text-slate-400 hover:border-indigo-100'
+                                        }`}
+                                >
+                                    Öğrenci
+                                </button>
+                            </div>
+                        </div>
+
                         <div>
                             <label htmlFor="name" className="block text-sm font-bold text-slate-700">
                                 Ad Soyad

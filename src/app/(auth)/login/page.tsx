@@ -16,12 +16,13 @@ export default function LoginPage() {
         const formData = new FormData(e.currentTarget)
         const email = formData.get('email')
         const password = formData.get('password')
+        const remember = formData.get('remember-me') === 'on'
 
         try {
             const res = await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ email, password }),
+                body: JSON.stringify({ email, password, remember }),
             })
 
             const data = await res.json()
@@ -30,7 +31,11 @@ export default function LoginPage() {
                 throw new Error(data.error || 'Giriş yapılamadı.')
             }
 
-            window.location.href = '/question-bank'
+            if (data.user.role === 'ADMIN') {
+                window.location.href = '/admin'
+            } else {
+                window.location.href = '/question-bank'
+            }
         } catch (err: any) {
             setError(err.message)
             setLoading(false)

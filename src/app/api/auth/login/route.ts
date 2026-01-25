@@ -1,40 +1,28 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import supabase from '@/lib/supabase'
 
 export async function POST(req: Request) {
-    try {
-        const { email, password } = await req.json()
+  try {
+    const { email, password, remember } = await req.json()
+    if (!email || !password) return NextResponse.json({ error: 'E-posta ve şifre gereklidir.' }, { status: 400 })
 
-        if (!email || !password) {
-            return NextResponse.json({ error: 'E-posta ve şifre gereklidir.' }, { status: 400 })
-        }
+    const { data, error } = await supabase.from('users').select('*').eq('email', email).limit(1)
+    if (error) throw error
+    const user = data && data.length > 0 ? data[0] : null
+    if (!user || user.password_hash !== password) return NextResponse.json({ error: 'Hatalı e-posta veya şifre.' }, { status: 401 })
 
-        const teacher = await prisma.teacher.findUnique({
-            where: { email }
-        })
-
-        if (!teacher || teacher.password !== password) {
-            return NextResponse.json({ error: 'Hatalı e-posta veya şifre.' }, { status: 401 })
-        }
-
-        // Success - In a real app, set a JWT cookie here
-        const response = NextResponse.json({
-            success: true,
-            user: { id: teacher.id, email: teacher.email, name: teacher.name }
-        })
-
-        // Set a mock auth cookie for demo purposes
-        response.cookies.set('auth_token', 'demo_token', {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'strict',
-            maxAge: 60 * 60 * 24 * 7, // 1 week
-            path: '/',
-        })
-
-        return response
-    } catch (error) {
-        console.error('Login error:', error)
-        return NextResponse.json({ error: 'Giriş işlemi başarısız oldu.' }, { status: 500 })
+    const response = NextResponse.json({ success: true, user: { id: user.id, email: user.email, name: user.name, role: user.role } })
+    // set cookie as session token (for prototype store user id)
+    // If "remember" is true set a persistent cookie, otherwise create a session cookie.
+    if (remember) {
+      response.cookies.set('auth_token', user.id, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', maxAge: 60 * 60 * 24 * 7, path: '/' })
+    } else {
+      // session cookie (no maxAge)
+      response.cookies.set('auth_token', user.id, { httpOnly: true, secure: process.env.NODE_ENV === 'production', sameSite: 'strict', path: '/' })
     }
+    return response
+  } catch (error) {
+    console.error('Login error:', error)
+    return NextResponse.json({ error: 'Giriş işlemi başarısız oldu.' }, { status: 500 })
+  }
 }

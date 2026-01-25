@@ -1,36 +1,23 @@
 import { NextResponse } from 'next/server'
-import { prisma } from '@/lib/db'
+import supabase from '@/lib/supabase'
 
 export async function POST(req: Request) {
-    try {
-        const { email, password, name } = await req.json()
+  try {
+    const { email, password, name, role } = await req.json()
+    if (!email || !password || !name || !role) return NextResponse.json({ error: 'E-posta, şifre, isim ve rol gereklidir.' }, { status: 400 })
+    if (role === 'ADMIN') return NextResponse.json({ error: 'Bu yöntemle yönetici hesabı oluşturulamaz.' }, { status: 403 })
 
-        if (!email || !password || !name) {
-            return NextResponse.json({ error: 'E-posta, şifre ve isim gereklidir.' }, { status: 400 })
-        }
+    const { data: existing, error: exErr } = await supabase.from('users').select('id').eq('email', email).limit(1)
+    if (exErr) throw exErr
+    if (existing && existing.length > 0) return NextResponse.json({ error: 'Bu e-posta adresi zaten kullanımda.' }, { status: 400 })
 
-        // Check if user already exists
-        const existingTeacher = await prisma.teacher.findUnique({
-            where: { email }
-        })
+    // Note: passwords should be hashed; this is a simple implementation for prototype
+    const { data, error } = await supabase.from('users').insert({ email, password_hash: password, name, role }).select().single()
+    if (error) throw error
 
-        if (existingTeacher) {
-            return NextResponse.json({ error: 'Bu e-posta adresi zaten kullanımda.' }, { status: 400 })
-        }
-
-        // In a real app, hash password here. For this case we store it directly as a simple placeholder
-        // but the model field is ready.
-        const teacher = await prisma.teacher.create({
-            data: {
-                email,
-                password, // Should be hashed!
-                name,
-            }
-        })
-
-        return NextResponse.json({ success: true, teacher: { id: teacher.id, email: teacher.email, name: teacher.name } })
-    } catch (error) {
-        console.error('Registration error:', error)
-        return NextResponse.json({ error: 'Kayıt işlemi başarısız oldu.' }, { status: 500 })
-    }
+    return NextResponse.json({ success: true, user: { id: data.id, email: data.email, name: data.name, role: data.role } })
+  } catch (error) {
+    console.error('Registration error:', error)
+    return NextResponse.json({ error: 'Kayıt işlemi başarısız oldu.' }, { status: 500 })
+  }
 }
