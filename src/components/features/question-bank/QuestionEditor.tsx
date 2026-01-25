@@ -28,52 +28,73 @@ const MenuBar = ({ editor, setIsFormulaModalOpen }: { editor: any, setIsFormulaM
         <div className="flex flex-wrap items-center gap-1.5 p-4 border-b bg-slate-50/50">
             <button
                 type="button"
+                aria-label="Kalın"
+                title="Kalın (Ctrl/Cmd+B)"
                 onClick={() => editor.chain().focus().toggleBold().run()}
                 className={cn("p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition-all", editor.isActive('bold') && "bg-white shadow-md text-indigo-600")}
+                disabled={!editor.can().toggleBold()}
             >
-                <Bold className="w-5 h-5" />
+                <Bold className="w-5 h-5" aria-hidden />
             </button>
             <button
                 type="button"
+                aria-label="İtalik"
+                title="İtalik (Ctrl/Cmd+I)"
                 onClick={() => editor.chain().focus().toggleItalic().run()}
                 className={cn("p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition-all", editor.isActive('italic') && "bg-white shadow-md text-indigo-600")}
+                disabled={!editor.can().toggleItalic()}
             >
-                <Italic className="w-5 h-5" />
+                <Italic className="w-5 h-5" aria-hidden />
             </button>
             <button
                 type="button"
+                aria-label="Alt çizgi"
+                title="Alt çizgi (Ctrl/Cmd+U)"
                 onClick={() => editor.chain().focus().toggleUnderline().run()}
                 className={cn("p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition-all", editor.isActive('underline') && "bg-white shadow-md text-indigo-600")}
+                disabled={!editor.can().toggleUnderline()}
             >
-                <UnderlineIcon className="w-5 h-5" />
+                <UnderlineIcon className="w-5 h-5" aria-hidden />
             </button>
             <div className="w-px h-8 bg-slate-200 mx-2" />
             <button
                 type="button"
+                aria-label="Başlık 1"
+                title="Başlık 1 (Ctrl+Alt+1)"
                 onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()}
                 className={cn("p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition-all", editor.isActive('heading', { level: 1 }) && "bg-white shadow-md text-indigo-600 font-black")}
+                disabled={!editor.can().toggleHeading({ level: 1 })}
             >
                 <Heading1 className="w-5 h-5" />
             </button>
             <button
                 type="button"
+                aria-label="Başlık 2"
+                title="Başlık 2 (Ctrl+Alt+2)"
                 onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()}
                 className={cn("p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition-all", editor.isActive('heading', { level: 2 }) && "bg-white shadow-md text-indigo-600 font-black")}
+                disabled={!editor.can().toggleHeading({ level: 2 })}
             >
                 <Heading2 className="w-5 h-5" />
             </button>
             <div className="w-px h-8 bg-slate-200 mx-2" />
             <button
                 type="button"
+                aria-label="Sırasız liste"
+                title="Sırasız liste (Ctrl+Shift+8)"
                 onClick={() => editor.chain().focus().toggleBulletList().run()}
                 className={cn("p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition-all", editor.isActive('bulletList') && "bg-white shadow-md text-indigo-600")}
+                disabled={!editor.can().toggleBulletList()}
             >
                 <List className="w-5 h-5" />
             </button>
             <button
                 type="button"
+                aria-label="Sıralı liste"
+                title="Sıralı liste (Ctrl+Shift+7)"
                 onClick={() => editor.chain().focus().toggleOrderedList().run()}
                 className={cn("p-2.5 rounded-xl hover:bg-white hover:shadow-sm transition-all", editor.isActive('orderedList') && "bg-white shadow-md text-indigo-600")}
+                disabled={!editor.can().toggleOrderedList()}
             >
                 <ListOrdered className="w-5 h-5" />
             </button>
@@ -89,9 +110,9 @@ const MenuBar = ({ editor, setIsFormulaModalOpen }: { editor: any, setIsFormulaM
     )
 }
 
-export function QuestionEditor() {
+export function QuestionEditor({ initialContent, initialImageUrl, initialCorrectAnswer, onSave: onSaveProp }: { initialContent?: any, initialImageUrl?: string, initialCorrectAnswer?: string, onSave?: (q: any) => void }) {
     const addQuestion = useQuestionStore((state) => state.addQuestion)
-    const [correctAnswer, setCorrectAnswer] = useState('A')
+    const [correctAnswer, setCorrectAnswer] = useState(initialCorrectAnswer || 'A')
     const [isFormulaModalOpen, setIsFormulaModalOpen] = useState(false)
     const [formula, setFormula] = useState('')
 
@@ -102,7 +123,7 @@ export function QuestionEditor() {
             TextStyle,
             Color,
         ],
-        content: '<p>Sorunuzu buraya yazın...</p>',
+        content: initialContent || '<p>Sorunuzu buraya yazın...</p>',
         immediatelyRender: false,
         editorProps: {
             attributes: {
@@ -111,16 +132,80 @@ export function QuestionEditor() {
         },
     })
 
+    // Ensure editor is editable and add keyboard shortcuts for common formatting
+    React.useEffect(() => {
+        if (!editor) return
+        try {
+            editor.setEditable(true)
+        } catch (e) {
+            // ignore if setEditable not available
+        }
+
+        const handleKey = (e: KeyboardEvent) => {
+            const isMac = navigator.platform.toUpperCase().indexOf('MAC') >= 0
+            const ctrl = isMac ? e.metaKey : e.ctrlKey
+            // Ctrl/Cmd+B -> bold
+            if (ctrl && e.key.toLowerCase() === 'b') {
+                e.preventDefault()
+                editor.chain().focus().toggleBold().run()
+                return
+            }
+            // Ctrl/Cmd+I -> italic
+            if (ctrl && e.key.toLowerCase() === 'i') {
+                e.preventDefault()
+                editor.chain().focus().toggleItalic().run()
+                return
+            }
+            // Ctrl/Cmd+U -> underline
+            if (ctrl && e.key.toLowerCase() === 'u') {
+                e.preventDefault()
+                editor.chain().focus().toggleUnderline().run()
+                return
+            }
+            // Ctrl+Alt+1 / 2 -> headings
+            if (ctrl && (e.altKey || e.shiftKey) && e.key === '1') {
+                e.preventDefault()
+                editor.chain().focus().toggleHeading({ level: 1 }).run()
+                return
+            }
+            if (ctrl && (e.altKey || e.shiftKey) && e.key === '2') {
+                e.preventDefault()
+                editor.chain().focus().toggleHeading({ level: 2 }).run()
+                return
+            }
+            // Ctrl+Shift+8 -> bullet list, Ctrl+Shift+7 -> ordered list
+            if (ctrl && e.shiftKey && e.key === '8') {
+                e.preventDefault()
+                editor.chain().focus().toggleBulletList().run()
+                return
+            }
+            if (ctrl && e.shiftKey && e.key === '7') {
+                e.preventDefault()
+                editor.chain().focus().toggleOrderedList().run()
+                return
+            }
+        }
+
+        document.addEventListener('keydown', handleKey)
+        return () => document.removeEventListener('keydown', handleKey)
+    }, [editor])
+
     const onSave = (isDraft: boolean) => {
         if (!editor) return
-        addQuestion({
+        const payload = {
             content: editor.getJSON(),
             correctAnswer,
             points: 1.0,
             layoutWidth: 'single',
             isDraft,
-        })
-        editor.commands.setContent('<p>Sorunuzu buraya yazın...</p>')
+            imageUrl: initialImageUrl
+        }
+        if (onSaveProp) {
+            onSaveProp(payload)
+        } else {
+            addQuestion(payload as any)
+            editor.commands.setContent('<p>Sorunuzu buraya yazın...</p>')
+        }
     }
 
     const insertFormula = () => {
@@ -150,6 +235,24 @@ export function QuestionEditor() {
                                     placeholder="e.g. x^2 + y = 10"
                                     className="w-full px-5 py-4 border border-slate-200 rounded-2xl focus:ring-2 focus:ring-indigo-500 outline-none font-serif text-lg"
                                 />
+                            </div>
+
+                            <div>
+                                <div className="text-sm font-bold mb-2">Hızlı Fonksiyonlar</div>
+                                <div className="grid grid-cols-2 gap-2">
+                                    {[
+                                            {label:'Limit', v:'\\lim_{x \\to a} f(x) = L'},
+                                            {label:'Türev', v:'\\frac{d}{dx} f(x) = f\'(x)'},
+                                            {label:'Integral', v:'\\int_{a}^{b} f(x) \\,dx'},
+                                            {label:'Epsilon', v:'\\varepsilon'},
+                                            {label:'Parabol', v:'y = ax^2 + bx + c'},
+                                            {label:'Karekök', v:'\\sqrt{x}'}
+                                        ].map(fn => (
+                                            <button key={fn.label} type="button" onClick={() => setFormula((f) => (f ? f + ' ' + fn.v : fn.v))} className="p-2 rounded-lg border bg-white text-sm">
+                                                {fn.label}
+                                            </button>
+                                        ))}
+                                </div>
                             </div>
                             <div className="flex gap-3 pt-4">
                                 <button
@@ -182,6 +285,8 @@ export function QuestionEditor() {
                         {['A', 'B', 'C', 'D', 'E'].map((letter) => (
                             <button
                                 key={letter}
+                                aria-label={`Doğru cevap ${letter}`}
+                                title={`Doğru cevap ${letter}`}
                                 onClick={() => setCorrectAnswer(letter)}
                                 className={cn(
                                     "w-12 h-12 rounded-2xl font-black transition-all border-2 flex items-center justify-center text-lg",

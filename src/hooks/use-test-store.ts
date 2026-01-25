@@ -14,6 +14,12 @@ export type TestSettings = {
     columns: number // 1 or 2
     marginMm: number
     testType: string // Deneme, Yaprak Test, etc.
+    opticalFormConfig?: {
+        includeStudentName?: boolean
+        includeStudentNo?: boolean
+        bubbleSize?: number
+        questionsPerRow?: number
+    }
 }
 
 interface TestStore {
@@ -33,6 +39,12 @@ export const useTestStore = create<TestStore>((set) => ({
         spacingMm: 10,
         showOpticalForm: true,
         opticalOptions: 5,
+        opticalFormConfig: {
+            includeStudentName: true,
+            includeStudentNo: true,
+            bubbleSize: 14,
+            questionsPerRow: 5,
+        },
         columns: 2,
         marginMm: 20,
         testType: 'Deneme Sınavı',
