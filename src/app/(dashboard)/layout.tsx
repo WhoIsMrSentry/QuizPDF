@@ -1,10 +1,14 @@
 'use client'
 
 import React from 'react'
-import { LayoutDashboard, FileText, Users, BarChart3, Settings as SettingsIcon, LogOut } from 'lucide-react'
+import { LayoutDashboard, FileText, Users, BarChart3, Settings as SettingsIcon, LogOut, ShieldCheck, Camera } from 'lucide-react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { cn } from '@/lib/utils'
+
+import { useAuth } from '@/hooks/use-auth'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
 
 export default function DashboardLayout({
     children,
@@ -12,14 +16,26 @@ export default function DashboardLayout({
     children: React.ReactNode
 }) {
     const pathname = usePathname()
+    const { user, loading, fetchUser } = useAuth()
+    const router = useRouter()
 
-    const navItems = [
-        { name: 'Soru Havuzu', href: '/question-bank', icon: LayoutDashboard },
-        { name: 'Test Hazırla', href: '/test-builder', icon: FileText },
-        { name: 'Sınıflarım', href: '/classes', icon: Users },
-        { name: 'İstatistikler', href: '/analytics', icon: BarChart3 },
-        { name: 'Ayarlar', href: '/settings', icon: SettingsIcon },
+    useEffect(() => {
+        fetchUser()
+    }, [fetchUser])
+
+        const navItems = [
+        { name: 'Soru Havuzu', href: '/question-bank', icon: LayoutDashboard, roles: ['TEACHER', 'ADMIN'] },
+            { name: 'Optik Okuyucu', href: '/ocr', icon: Camera, roles: ['TEACHER', 'ADMIN'] },
+        { name: 'Test Hazırla', href: '/test-builder', icon: FileText, roles: ['TEACHER', 'ADMIN'] },
+        { name: 'Sınıflarım', href: '/classes', icon: Users, roles: ['TEACHER', 'ADMIN'] },
+        { name: 'İstatistikler', href: '/analytics', icon: BarChart3, roles: ['TEACHER', 'ADMIN'] },
+        { name: 'Yönetim', href: '/admin', icon: ShieldCheck, roles: ['ADMIN'] },
+        { name: 'Ayarlar', href: '/settings', icon: SettingsIcon, roles: ['TEACHER', 'ADMIN', 'STUDENT'] },
     ]
+
+    const filteredNavItems = navItems.filter(item =>
+        !user || item.roles.includes(user.role)
+    )
 
     return (
         <div className="flex h-screen bg-slate-50/50">
@@ -33,29 +49,41 @@ export default function DashboardLayout({
                 </div>
 
                 <nav className="flex-1 p-4 space-y-1">
-                    {navItems.map((item) => (
-                        <Link
-                            key={item.href}
-                            href={item.href}
-                            className={cn(
-                                "flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition-all group",
-                                pathname === item.href
-                                    ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200"
-                                    : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
-                            )}
-                        >
-                            <item.icon className={cn("w-5 h-5", pathname === item.href ? "text-white" : "group-hover:text-indigo-600")} />
-                            {item.name}
-                        </Link>
-                    ))}
+                    {loading ? (
+                        <div className="space-y-4 p-4">
+                            {[1, 2, 3, 4].map(i => (
+                                <div key={i} className="h-10 bg-slate-100 rounded-xl animate-pulse" />
+                            ))}
+                        </div>
+                    ) : (
+                        filteredNavItems.map((item) => (
+                            <Link
+                                key={item.href}
+                                href={item.href}
+                                className={cn(
+                                    "flex items-center gap-3 px-4 py-3 rounded-xl font-semibold transition-all group",
+                                    pathname === item.href
+                                        ? "bg-indigo-600 text-white shadow-lg shadow-indigo-200"
+                                        : "text-slate-500 hover:bg-slate-50 hover:text-indigo-600"
+                                )}
+                            >
+                                <item.icon className={cn("w-5 h-5", pathname === item.href ? "text-white" : "group-hover:text-indigo-600")} />
+                                {item.name}
+                            </Link>
+                        ))
+                    )}
                 </nav>
 
                 <div className="p-4 border-t">
                     <button
-                        onClick={() => {
-                            if (confirm('Çıkış yapmak istediğinize emin misiniz?')) {
-                                window.location.href = '/login'
+                        onClick={async () => {
+                            if (!confirm('Çıkış yapmak istediğinize emin misiniz?')) return
+                            try {
+                                await fetch('/api/auth/logout', { method: 'POST' })
+                            } catch (e) {
+                                console.error('Logout failed', e)
                             }
+                            window.location.href = '/login'
                         }}
                         className="flex items-center gap-3 w-full px-4 py-3 rounded-xl text-slate-500 hover:bg-red-50 hover:text-red-600 transition-all font-semibold"
                     >

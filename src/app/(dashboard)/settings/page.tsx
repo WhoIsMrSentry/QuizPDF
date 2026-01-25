@@ -111,8 +111,8 @@ export default function SettingsPage() {
                                     <div className="flex items-center gap-8">
                                         <div className="w-28 h-28 bg-indigo-50 rounded-[32px] flex items-center justify-center text-indigo-600 border-4 border-white shadow-2xl relative">
                                             <User className="w-12 h-12" />
-                                            <button type="button" className="absolute -bottom-2 -right-2 bg-slate-900 text-white p-2.5 rounded-2xl shadow-xl hover:scale-110 transition-all border-4 border-white">
-                                                <SettingsIcon className="w-5 h-5" />
+                                            <button type="button" aria-label="Profil ayarları" title="Profil ayarları" className="absolute -bottom-2 -right-2 bg-slate-900 text-white p-2.5 rounded-2xl shadow-xl hover:scale-110 transition-all border-4 border-white">
+                                                <SettingsIcon className="w-5 h-5" aria-hidden />
                                             </button>
                                         </div>
                                         <div>
@@ -128,6 +128,7 @@ export default function SettingsPage() {
                                                 <User className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                                 <input
                                                     required
+                                                    aria-label="Tam ad soyad"
                                                     value={profile.name}
                                                     onChange={(e) => setProfile({ ...profile, name: e.target.value })}
                                                     className="w-full bg-slate-50 border-2 border-transparent focus:border-primary/20 rounded-xl px-12 py-3 outline-none font-medium"
@@ -140,6 +141,7 @@ export default function SettingsPage() {
                                                 <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                                 <input
                                                     required
+                                                    aria-label="E-posta adresi"
                                                     type="email"
                                                     value={profile.email}
                                                     onChange={(e) => setProfile({ ...profile, email: e.target.value })}
@@ -152,6 +154,7 @@ export default function SettingsPage() {
                                             <div className="relative group">
                                                 <School className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 group-focus-within:text-primary transition-colors" />
                                                 <input
+                                                    aria-label="Okul adı"
                                                     value={profile.schoolName}
                                                     onChange={(e) => setProfile({ ...profile, schoolName: e.target.value })}
                                                     className="w-full bg-slate-50 border-2 border-transparent focus:border-primary/20 rounded-xl px-12 py-3 outline-none font-medium"
